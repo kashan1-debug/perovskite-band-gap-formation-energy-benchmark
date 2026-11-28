@@ -13,7 +13,7 @@
 # Two tests: (1) random 60/20/20 split, (2) family-out shift
 # for THREE B metals — Te, W, Mg — with the Te leak FIXED:
 # train + calibrate use ONLY rows with B != the held-out metal,
-# so metal-in-train and metal-in-cal are both 0. The old v2/v4
+# so metal-in-train and metal-in-cal are both 0. The old v1
 # leak (training on ~218 Te rows, then testing on all 364 Te)
 # must never return — the cell asserts it in code.
 # Framing, read this before quoting coverage: random coverage is
@@ -221,7 +221,7 @@ for metal in SHIFT_METALS:
     if metal_in_train != 0 or metal_in_cal != 0:
         raise AssertionError(
             f"LEAK: {metal} appears in train ({metal_in_train}) or "
-            f"calibration ({metal_in_cal}). STOP — the old v2/v4 Te leak "
+            f"calibration ({metal_in_cal}). STOP — the old v1 Te leak "
             "has returned. Do not test on a metal that was trained on."
         )
     q_m, k_m, n_cal_m_out, metrics_m = run_conformal(

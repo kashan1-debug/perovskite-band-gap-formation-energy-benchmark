@@ -27,4 +27,4 @@ The raw dataset is a few megabytes and is fetched reproducibly from matminer,
 so there is no need to vendor it. The generated feature files are large
 (`features.parquet`, `features_siteaware.parquet`, `predictions_*.parquet`)
 and are excluded by `.gitignore`; regenerate them with Stages 2, 3b, 4 and 9b,
-or ask the author for copies.
+or ask the author (alimuhammadkashan11@gmail.com) for copies.

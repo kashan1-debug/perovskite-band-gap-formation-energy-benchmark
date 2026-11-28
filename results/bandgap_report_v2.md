@@ -16,6 +16,7 @@ v1 (random): ROC-AUC 0.917, accuracy 0.962, recall 0.057 (42/735 caught), precis
 
 ## Threshold analysis — pooled across seeds (mean OOF prob per row)
 
+  threshold | precision | recall | f1 | n_pred_nonmetal
   0.1 | 0.337 | 0.789 | 0.472 | 1722
   0.2 | 0.462 | 0.616 | 0.528 | 981
   0.3 | 0.524 | 0.355 | 0.423 | 498
@@ -30,7 +31,7 @@ regression_nonzero_gap XGBoost grouped     0 735        NaN      NaN       NaN  
 regression_nonzero_gap XGBoost grouped     1 735        NaN      NaN       NaN        NaN     NaN NaN     NaN NaN NaN NaN NaN              NaN 0.557128 0.997128 0.762530  corrected
 regression_nonzero_gap XGBoost grouped     2 735        NaN      NaN       NaN        NaN     NaN NaN     NaN NaN NaN NaN NaN              NaN 0.555115 0.999391 0.765998  corrected
 
-Mean across seeds: R2 0.558 +- 0.003, RMSE 0.996 +- 0.003, MAE 0.763 +- 0.003. n = 735 is small and grouped folds are noisy — report mean +- std.
+Mean across seeds: R2 0.558 ± 0.003, RMSE 0.996 ± 0.003, MAE 0.763 ± 0.003. n = 735 is small and grouped folds are noisy — report mean ± std.
 v1 (random): R2 0.505, RMSE 1.054, MAE 0.802 (provisional).
 
 ## C0 — WARNING only: plain all-rows regression (never the headline)

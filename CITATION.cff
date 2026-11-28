@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
 type: software
-title: "Benchmarking the Generalization and Extrapolation Limits of Composition-Based Machine Learning Models for Perovskite Formation Energy and Band-Gap Prediction"
+title: "Benchmarking the Generalisation and Extrapolation Limits of Composition-Based Machine Learning Models for Perovskite Formation Energy and Band-Gap Prediction"
 authors:
   - family-names: Ali
     given-names: Muhammad Kashan

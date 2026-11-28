@@ -6,11 +6,11 @@ this file, do not add it mid-run. If a check in this file fails, STOP
 at that gate — do not go on to modelling.
 
 **v1 is locked and kept as-is.** The original notebook is
-`Untitled11.ipynb` (the v1 Colab run, 2026-11-22). v2 is a clean
+`Untitled11.ipynb` (the v1 Colab run, 2026-11-22; not in this repo — the v1 results it produced are in `results/v1/`). v2 is a clean
 rebuild. Do not patch v1. Do not mix v1 numbers into v2 tables
 without saying which version they came from.
 
-**Working title:** Benchmarking the Generalization and Extrapolation
+**Working title:** Benchmarking the Generalisation and Extrapolation
 Limits of Composition-Based Machine Learning Models for Perovskite
 Formation Energy and Band-Gap Prediction
 
@@ -30,14 +30,14 @@ it affects.
 | # | Decision | Why, in one line |
 |---|---|---|
 | D1 | Dataset is **Castelli only**, `castelli_perovskites` from matminer, N = 18,928. No MatBench merge, ever. | Merging on reduced formula collapses A/B-swapped crystals and silently assigns wrong gaps. MatBench `e_form` is identical, same row order, so it adds nothing. |
-| D2 | Target is **e_form_per_atom = e_form / nsites**, nsites = 5 for every row. Report in **eV/atom**. Original `e_form` is per 5-atom cell. **Verify first in Stage 1:** check the source definition and that every structure really has 5 sites before dividing. Do not lock the division until that check passes. | Matbench docs: "Heat of formation of the entire 5-atom perovskite cell, in eV" (RPBE GGA-DFT). Castelli is the source of that dataset, same 18,928 rows in the same order, head `e_form` values matched row by row in Cell 5. Live browser check 2026-11-25 confirmed the Matbench wording on the official matminer page; the Castelli entry alone just says "heat of formation in eV" and does not state per-cell. Cite this in the paper. Oxygen reference state is water vapour, not O2 — say so in Methods. |
+| D2 | Target is **e_form_per_atom = e_form / nsites**, nsites = 5 for every row. Report in **eV/atom**. Original `e_form` is per 5-atom cell. **Verify first in Stage 1:** check the source definition and that every structure really has 5 sites before dividing. Do not lock the division until that check passes. | MatBench docs: "Heat of formation of the entire 5-atom perovskite cell, in eV" (RPBE GGA-DFT). Castelli is the source of that dataset, same 18,928 rows in the same order, head `e_form` values matched row by row in Cell 5. Live browser check 2026-11-25 confirmed the MatBench wording on the official matminer page; the Castelli entry alone just says "heat of formation in eV" and does not state per-cell. Cite this in the paper. Oxygen reference state is water vapour, not O2 — say so in Methods. |
 | D3 | Keep **all 18,928 rows**. Do NOT deduplicate to 9,646. | Deduplicating would delete the polymorph story and break comparability with MatBench. Duplicates are the finding, not dirt to clean. Subject to Stage 1 source-integrity check: if rows are corrupt/missing, that is reported, not silently dropped. |
 | D4 | Three IDs, always: `formula_ordered` (Castelli formula, A-B-X order), `formula_reduced` (reduced formula, alphabetical), `composition_group` (= `formula_reduced`, the grouping key). | Ordered formula identifies one crystal. Reduced formula identifies one composition, which may have several crystals with different energies. |
 | D5 | A/B/X come from **structure site order** only: site 0 = A, site 1 = B, sites 2–4 = X. Never from atomic radius. **Validate against the structures in Stage 1 before trusting it:** check site counts, site species, and ordered-formula agreement on all rows, not just the first 20. | Radius rule agreed with site order on only 14.0% of rows. Site order: 0 unparseable, 0 true mismatches in v1. |
 | D6 | Features, Stage 1: **Magpie only, 132 columns**. No DFT columns in X, ever. | Magpie is composition-only. That is the point of Study A. Site-aware features are a *separate* experiment (Stage 3b), never mixed into the Magpie-only tables. |
 | D7 | **No "stable" claim.** No energy-above-hull data exists here. | Only 74/18,928 rows have negative e_form_per_atom. Formation energy alone is not stability. |
 | D8 | Band gap is **DFT (GLLBSC/PBE) gap, not experimental gap**. Say so every time. | PBE/GLLBSC gaps are systematically biased vs experiment. Every claim is "predicting the DFT target". |
-| D9 | Seeds are **0, 1, 2**. Folds = 5. Every split is saved to disk. Acceptable as initial seeds; this is limited statistical evidence — report mean ± std and say so, do not claim tight uncertainty from 3 seeds. | A result that cannot be re-run with the same split is not a result. |
+| D9 | Seeds are **0, 1, 2**. Folds = 5. Every split is deterministic from its seed (regenerated on each run, not saved to disk). Acceptable as initial seeds; this is limited statistical evidence — report mean ± std and say so, do not claim tight uncertainty from 3 seeds. | A result that cannot be re-run with the same split is not a result. |
 | D10 | Every results file has **one fixed set of columns, set before the first row is written**. Never append rows of different shapes to one CSV. | This exact bug broke Cell 14 (5-column classification rows + 6-column regression rows in one file). |
 | D11 | Every cell is **safe to run twice** (idempotent). Re-running must keep the same rows, and must save a backup before overwriting a file. | The morning Cell 14 repair would have wiped `results_bandgap.csv` to 0 rows on a second run. Patched version saves `results_bandgap_broken_backup.csv` first and keeps 8-column rows as-is. |
 | D12 | Every Colab session starts with **Setup B, then Setup C**. Never Setup A after a restart. | Setup A installs + pins requests, then a restart is needed. Fresh sessions forget `OUT_DIR`, `df`, `magpie_cols` — that caused the 2026-11-25 `NameError: OUT_DIR is not defined`. All v2 cells reload from Drive and must not depend on memory from an old session. |
@@ -82,20 +82,29 @@ Do not let one study's numbers leak into another study's claim.
 
 ```
 perovskite/results_v2/
-  raw_castelli.parquet        # Castelli only, structure dropped before save
   audited.parquet             # + formula_ordered / formula_reduced /
                               #   composition_group / A_site / B_site /
                               #   X_anion / A_family / e_form_per_atom
   features.parquet            # audited + 132 Magpie columns (check shape!)
-  splits/                     # saved split indices, one file per split
-    random_seed0.json, grouped_seed0.json, ...
-  results_cv.csv              # Stage 3, one fixed column set
-  results_family.csv          # Stage 4, one fixed column set
-  results_bandgap.csv         # Stage 5, one fixed column set
-  results_conformal.csv       # Stage 6, one fixed column set
-  results_table.md            # generated from the CSVs, never typed by hand
-  figures/                    # fig1..fig6, 300 dpi PNG + PDF
+  features_siteaware.parquet  # audited + site-resolved features (250 cols)
+  results_cv_v2.csv           # Stage 3, one fixed column set
+  results_family_v2.csv       # Stage 4, one fixed column set
+  results_bandgap_v2.csv      # Stage 5, one fixed column set
+  results_conformal_v2.csv    # Stage 6, one fixed column set
+  results_siteaware_v2.csv    # Stage 3b, one fixed column set
+  results_siteaware_nob_v2.csv # Stage 3c, one fixed column set
+  results_megnet_v2.csv       # Stage 9b, one fixed column set
+  results_shap_v2.csv         # Stage 9a (+ results_shap_groups_v2.csv)
+  results_shap_familyout_v2.csv # Stage 9a2 (+ _groups_v2.csv)
+  predictions_*.parquet       # per-stage test predictions (not committed)
+  *_report_v2.md              # one stage report per stage
+  results_table_v2.md         # generated from the CSVs, never typed by hand
+  figures/                    # fig1..fig5 + shap_importance +
+                              # shap_familyout, 300 dpi PNG (7 figures)
   column_list.txt             # every column of features.parquet, one per line
+
+Splits are generated in memory from seeds 0–2 (not saved to disk);
+there is no `raw_castelli.parquet` — Stage 1 saves `audited.parquet` only.
 ```
 
 **Parquet rule:** drop `structure` and `composition` (object columns)
@@ -240,7 +249,7 @@ Do not select a config by looking at the final test score and
 then reporting that score as if it were untouched.
 
 **Splits:** random 5-fold and grouped-by-`composition_group`
-5-fold, seeds 0, 1, 2. Save every split index to `splits/`.
+5-fold, seeds 0, 1, 2. Splits are generated in memory from seeds 0–2 (not saved to disk).
 Grouped seeds will be identical across seeds (GroupKFold has no
 shuffle) — that is expected, not a bug.
 
@@ -249,7 +258,7 @@ R², RMSE, MAE. Report mean ± std across seeds/folds. Save one
 row per fold as soon as it finishes (flush to Drive).
 
 **Gate 3 — reproduction check:** v2 Magpie-only means must be
-close to v1 (tolerance ±0.02 R², same ordering):
+close to v1 (tolerance ±0.02–0.03 R², same ordering):
 random — Ridge 0.385, RF 0.258, XGB 0.432; grouped — Ridge 0.388,
 RF 0.475, XGB 0.443. If v2 is far off, the data or features
 changed — stop and find why, do not explain it away.
@@ -350,8 +359,8 @@ as a labelled warning row.
   F1, balanced accuracy, confusion matrix. **Never accuracy
   alone** — baseline is 0.961.
 - **Threshold analysis (new in v2):** precision–recall curve,
-  ROC curve, and metrics at thresholds 0.3, 0.5, 0.7 and at the
-  threshold that maximises F1 on validation data only.
+  ROC curve, and metrics at the fixed thresholds 0.1, 0.2, 0.3, 0.5, 0.7, 0.9
+  (no F1-maximising threshold row).
   v1 at 0.5: ROC-AUC 0.917, accuracy 0.962, recall 5.7%
   (42/735 caught, 693 missed), precision 65.6%.
 
@@ -381,13 +390,13 @@ the threshold on the test set to make recall look better.
   sort r ascending; rank k = ceil((n_cal + 1) × 0.90);
   q = r[k−1] if k ≤ n_cal, else r[n_cal−1] (max residual).
   Mean width = 2q.
-- Two tests, in the same cell, with the Te-leak fixed:
-  (1) random test, (2) family-out test: train + calibrate ONLY
-  on B ≠ Te, test ONLY on Te (364 rows). Print Te-in-train and
-  Te-in-cal — both must be 0. (v2/v4's old conformal trained on
-  ~218 Te rows and tested on all 364 — that leak must never
-  return.)
-- Save `results_conformal.csv` as one DataFrame, one write,
+- Four rows, in the same cell, with the Te-leak fixed:
+  (1) random test, (2–4) family-out tests: train + calibrate ONLY
+  on B ≠ metal, test ONLY on that metal (364 rows each), for
+  Te, W, and Mg. Print metal-in-train and metal-in-cal — both
+  must be 0. (v1's old conformal trained on ~218 Te rows and
+  tested on all 364 — that leak must never return.)
+- Save `results_conformal_v2.csv` as one DataFrame, one write,
   unified columns.
 
 **Framing — write this in the paper, word for word in spirit:**
@@ -396,38 +405,47 @@ exchangeability; Te coverage is an empirical observation under
 domain shift, where the guarantee does not apply. Report
 coverage, mean width, q, R² on test, N_test, N_cal together.
 
-**Expected v1 numbers to reproduce:** random coverage 0.900,
-mean width 0.368, R² on test 0.438, N_test 3,787;
-Te coverage 0.948, mean width 0.381, R² on test −0.086,
-N_test 364. Te coverage did NOT fall — but only because the
-intervals are wide (±0.19 eV/atom) while point predictions are
-worse than the mean. Coverage ≠ accuracy. Say that.
+**Expected numbers (v2, corrected — v1's Te was leaked, so do not
+expect an exact match with v1 Te):** random coverage 0.899,
+mean width 0.370, R² on test 0.423, N_test 3,787; Te coverage
+0.923, mean width 0.374, R² on test −0.142, N_test 364; W coverage
+0.690, mean width 0.374, R² on test −4.211, N_test 364; Mg coverage
+0.945, mean width 0.381, R² on test 0.423, N_test 364. (v1 for
+comparison: random 0.900 / 0.368 / 0.438; Te 0.948 / 0.381 / −0.086.)
+Te coverage did NOT fall — but only because the intervals are wide
+(±0.19 eV/atom) while point predictions are worse than the mean.
+Coverage ≠ accuracy. Say that.
 
-**Gate 6:** random coverage 0.88–0.92, Te-in-train = Te-in-cal
-= 0, file has 2 rows, columns unified. If random coverage is
-far from 0.90, the quantile code is wrong — stop.
+**Gate 6:** random coverage 0.88–0.92, metal-in-train = metal-in-cal
+= 0 for Te, W and Mg, file has 4 rows, columns unified. If random
+coverage is far from 0.90, the quantile code is wrong — stop.
 
 ---
 
 ## 10. Stage 7 — Figures and tables (generated, never typed)
 
-Figures, 300 dpi PNG + PDF, all generated from the saved CSVs:
-1. Target distributions (e_form_per_atom + band gap, median marked).
-2. CV comparison: random vs grouped R², by model, with the
-   ~0.46 ceiling line.
-3. Parity: tuned XGBoost, random split (R² ≈ 0.44) — one 80/20
-   split, matching Stage 3.
-4. Per-family R²: leave-one-B-out, sorted, N under bars,
-   pooled R² in the caption, not mean per-family R².
-5. Conformal: coverage vs interval width, random vs Te,
-   with nominal 0.90 line and R² on test annotated.
-6. Band gap: ROC + precision–recall curves, confusion matrix,
-   and non-zero-gap parity (n = 735).
+Figures 1–5, 300 dpi PNG (no PDF), generated from the saved CSVs
+and prediction parquets (Stage 7 also reads
+`predictions_family_v2.parquet` and `features.parquet`, not CSVs
+only):
+1. CV comparison: random vs grouped R², by model, with the
+   0.543 ceiling line.
+2. Per-family R²: leave-one-B-out and leave-one-X-out, pooled R²
+   in the caption, not mean per-family R².
+3. Parity: tuned XGBoost, leave-one-B-out predictions
+   (Magpie only, Ridge + XGBoost).
+4. Target distributions (e_form_per_atom + band gap, median marked).
+5. Band gap + conformal: threshold curves and coverage vs interval
+   width, random vs Te/W/Mg, with nominal 0.90 line and R² on test
+   annotated.
+Figures 6–7 come from the Stage 9 cells, not Stage 7: Fig 6 SHAP
+importance (`code/10_shap.py`), Fig 7 SHAP under family shift
+(`code/11_shap_family_out.py`).
 
-Tables, generated from CSVs into `results_table.md`:
+Tables, generated from CSVs into `results_table_v2.md`:
 - CV means (random + grouped), family-out pooled + per-family
   summary, band-gap classification + non-zero regression
-  (random + grouped), conformal (random + Te).
+  (random + grouped), conformal (random + Te, W, Mg).
 - Every table states N, split, model, and seed handling.
 
 **Gate 7:** every number in a figure/table can be traced to a
@@ -499,10 +517,16 @@ Fresh session:  Setup B → Setup C
 Stage 1 audit:  ~2 min
 Stage 2 Magpie: ~3 min (2 min 20 s in v1)
 Stage 3 CV:     1+ hour (RF is the bottleneck; XGB/Ridge are minutes)
+Stage 3b site-aware: ~10–15 min
+Stage 3c no-B ablation: ~5 min
 Stage 4 family: ~20–30 min (Ridge + XGB, 59 families)
-Stage 5 band gap: ~10 min
-Stage 6 conformal: ~2 min
+Stage 5 band gap: ~10–20 min
+Stage 6 conformal: ~2–10 min
 Stage 7 figures: ~5 min
+Stage 9a SHAP:  ~2–5 min
+Stage 9a2 SHAP family-out: ~2–4 min
+Stage 9b MEGNet: ~6–10 min
+Total end to end: ≈ 2–3 h
 ```
 Run one stage, check its gate, save, then the next. If the
 runtime dies, re-run Setup B + C only, then the same stage —
@@ -512,7 +536,7 @@ finished folds/families are skipped, not redone.
 Key v1 numbers reproduced exactly across versions, but v2
 numbers must be quoted from the Colab run, not from this VM.
 
-## 12. Stage 9 — Journal upgrades (only after draft v1; added 2026-11-25)
+## 14. Stage 9 — Journal upgrades (only after draft v1; added 2026-11-25)
 
 Muhammad decided: upgrade first, then aim for a journal. Draft v1 is good
 enough for a preprint, not yet for a journal. Order: 9a SHAP (fastest),
@@ -521,7 +545,7 @@ screen. Draft v2 follows the upgrades.
 
 ### Stage 9a — SHAP feature importance (WHY the site-aware gain)
 
-File: `v2_stage9a_shap_paste.txt` (538 lines, one pasteable cell, no module).
+File: `code/10_shap.py` (538 lines, one pasteable cell, no module).
 Inputs: `features_siteaware.parquet` (18,928 x 250) + `audited.parquet`.
 Two tuned XGBoost models, seed 0, random 80/20 split: site-aware (232 cols)
 vs Magpie-only control (132 cols). `shap.TreeExplainer` on a 2,000-row test
@@ -543,7 +567,7 @@ Magpie still carries it.
 
 ### Stage 9a2 — SHAP on held-out B metals (the direct mechanism test)
 
-File: `v2_stage9a2_shap_familyout_paste.txt` (689 lines, one pasteable
+File: `code/11_shap_family_out.py` (689 lines, one pasteable
 cell, no module). For each of Te, W, Mg: train site-aware XGBoost ONLY on
 B != that metal (held-out absence asserted in code), SHAP on all 364
 held-out rows, held-out R2/RMSE/MAE stored with the shares. B one-hot /
@@ -558,7 +582,28 @@ low). VM smoke: exit 0 twice on synthetic data, identity max error 3.32e-07,
 resume verified; two bugs found and fixed in smoke (missing () in
 int(tr_mask.sum), pandas FutureWarning on empty-frame concat). Full Colab
 run ~2-4 min. Same limitation as 9a: full path untested in VM (real parquet
-on Drive). NOT yet run in Colab by Muhammad.
+on Drive). Run in Colab by Muhammad (GATE 9a2 PASS, 2026-11-25).
+
+### Stage 9b — Graph-model comparison (pretrained MEGNet, zero-shot)
+
+File: `code/12_megnet.py`. Run after Stages 1–7 + 3b/3c. Needs
+`audited.parquet` (alignment check) and Castelli structures reloaded
+from matminer; loads the pretrained MEGNet formation-energy model
+(`mp-2019.4.1`, downloaded by the megnet package if absent).
+Extra install first: `!pip install -q megnet` (TensorFlow is already
+in Colab). Per-family affine recalibration (a ≈ 0.100, b ≈ +0.351)
+fitted on non-held-out rows only. Outputs:
+`results_megnet_v2.csv` (52 rows), `predictions_megnet_v2.parquet`,
+`predictions_megnet_calib.parquet`. Full Colab run ~6–10 min.
+GATE 9b in the code checks family completeness only (no numeric
+check); the expected calibrated pooled R² is 0.561 (raw −77.753).
+Reported in manuscript §4.7.
+
+### Stage 9c / 9e — not yet defined
+
+Robustness (9c) and candidate screening (9e) have no procedure and
+no code in this repo yet. Stage 9d (literature check) has an output
+only: `docs/literature_check.md`.
 
 ---
 

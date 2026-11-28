@@ -103,15 +103,15 @@ CHANGED vs v1
 
 USAGE
 -----
-  python perovskite_benchmark_v2.py --stage data --out-dir results
-  python perovskite_benchmark_v2.py --stage features --out-dir results
-  python perovskite_benchmark_v2.py --stage smoke --out-dir results
-  python perovskite_benchmark_v2.py --stage cv --out-dir results --resume
-  python perovskite_benchmark_v2.py --stage family --out-dir results --resume
-  python perovskite_benchmark_v2.py --stage conformal --out-dir results
-  python perovskite_benchmark_v2.py --stage figures --out-dir results
-  python perovskite_benchmark_v2.py --stage all --out-dir results --resume
-  # Colab: put --out-dir on Drive, e.g. /content/drive/MyDrive/perovskite/results
+  python benchmark_v2.py --stage data --out-dir results
+  python benchmark_v2.py --stage features --out-dir results
+  python benchmark_v2.py --stage smoke --out-dir results
+  python benchmark_v2.py --stage cv --out-dir results --resume
+  python benchmark_v2.py --stage family --out-dir results --resume
+  python benchmark_v2.py --stage conformal --out-dir results
+  python benchmark_v2.py --stage figures --out-dir results
+  python benchmark_v2.py --stage all --out-dir results --resume
+  # Colab: put --out-dir on Drive, e.g. /content/drive/MyDrive/perovskite/results_v2
   # Every stage appends + flushes per fold/family, and --resume skips
   # finished work, so a dead runtime loses at most one fold.
 """

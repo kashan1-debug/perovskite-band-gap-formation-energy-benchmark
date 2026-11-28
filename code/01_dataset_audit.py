@@ -66,10 +66,10 @@ _gate("3_nsites", "nsites_all_5", df["nsites"].value_counts().to_dict(), "{5: 18
       set(df["nsites"].unique()) == {5} and len(df) == 18928)
 
 # --- 3. Target: e_form is per 5-atom CELL, so e_form_per_atom = e_form / nsites ---
-# Matbench docs: "Heat of formation of the entire 5-atom perovskite cell,
+# MatBench docs: "Heat of formation of the entire 5-atom perovskite cell,
 # in eV" (RPBE GGA-DFT; oxygen reference is water vapour, not O2).
 # The Castelli entry alone just says "heat of formation in eV" — the
-# per-cell definition comes from the Matbench entry for the same 18,928
+# per-cell definition comes from the MatBench entry for the same 18,928
 # structures, confirmed live on the matminer dataset page on 2026-11-25.
 df["e_form_per_atom"] = df["e_form"] / df["nsites"]
 ef = df["e_form_per_atom"]
@@ -260,10 +260,10 @@ report_lines = [
     "## Target definition",
     "",
     "e_form is the heat of formation of the entire 5-atom perovskite cell, "
-    "in eV, as calculated by RPBE GGA-DFT (Matbench perovskites docs). "
+    "in eV, as calculated by RPBE GGA-DFT (MatBench perovskites docs). "
     "Oxygen reference state is water vapour, not O2. The Castelli matminer "
     "entry alone just says 'heat of formation in eV' and does not state "
-    "per-cell; the per-cell definition is confirmed by the Matbench entry "
+    "per-cell; the per-cell definition is confirmed by the MatBench entry "
     "for the same 18,928 structures and by a live browser check of the "
     "official matminer dataset page on 2026-11-25. "
     "Therefore e_form_per_atom = e_form / nsites, with nsites verified "

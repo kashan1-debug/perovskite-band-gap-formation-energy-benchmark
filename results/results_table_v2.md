@@ -36,8 +36,8 @@ extrapolate. Mean per-family R² is NOT the headline — pooled is.
 
 ## Study C — Band gap (grouped 5-fold, tuned XGBoost)
 
-- Classification, metal vs non-metal (n = 18,928, 735 non-metals): ROC-AUC 0.919, PR-AUC 0.457, at threshold 0.5 precision 0.704, recall 0.075.
-- At threshold 0.2 (best F1): precision 0.462, recall 0.620, F1 0.529.
+- Classification, metal vs non-metal (n = 18,928, 735 non-metals): ROC-AUC 0.919, PR-AUC 0.457, at threshold 0.5 precision 0.694, recall 0.080 (pooled across seeds).
+- At threshold 0.2 (best F1): precision 0.462, recall 0.616, F1 0.528 (pooled across seeds).
 - Non-zero-gap regression (n = 735): R² 0.558, RMSE 0.996, MAE 0.763.
 - WARNING only, plain all-rows regression: R² 0.288 — looks OK only because 96.1% of gaps are zero. Never a result.
 

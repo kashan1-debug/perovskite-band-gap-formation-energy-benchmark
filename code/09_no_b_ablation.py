@@ -438,14 +438,15 @@ for _, r in comparison.iterrows():
 # Interpretation rule (pre-registered, before the run):
 # - no-B-info pooled >= site-aware pooled: B-physics does not add
 #   beyond A/X + Magpie on B-out.
-# - site-aware higher by > 0.05: B-physics adds on B-out.
+# - site-aware higher by > 0.05: B-physics adds on B-out (with the +delta).
 # - otherwise: B-physics adds little on B-out.
 interpretation = None
 if site_pooled is not None:
     if nob_pooled["r2"] >= site_pooled["r2"]:
         interpretation = ("B-physics does not add beyond A/X + Magpie on B-out")
     elif site_pooled["r2"] - nob_pooled["r2"] > 0.05:
-        interpretation = ("B-physics adds on B-out")
+        interpretation = (f"B-physics adds {site_pooled['r2'] - nob_pooled['r2']:+.3f} on B-out "
+                        f"({nob_pooled['r2']:.3f} → {site_pooled['r2']:.3f})")
     else:
         interpretation = ("B-physics adds little on B-out")
     print("INTERPRETATION:", interpretation)

@@ -12,16 +12,16 @@ Steps:
 5. Click '+ Code' again, paste SETUP C, Shift+Enter.
 6. After SETUP A finishes: Runtime -> Restart runtime, then run SETUP B and C only.
    Do NOT run SETUP A again after the restart — it would undo the requests pin.
-7. Then open the full notebook (perovskite_colab_v3.ipynb) for the rest,
-   or tell Muse what SETUP B printed and what you saw in Drive, and Muse will
-   give you the next cells one by one as plain Python to paste.
+7. Then paste the numbered stage files from code/ (01 → 12) one at a time,
+   each into a new cell, in order (see code/README.md — Stage 3b (08) runs
+   after Stage 3, before Stage 4).
 
 What you should see:
 - SETUP B prints: sklearn 1.6.1, xgboost 3.4.1, matminer 0.10.1, pymatgen version,
   then SrTiO3, elements Sr/Ti/O, and 'Magpie featuriser ready'.
-- SETUP C prints OUT_DIR = /content/drive/MyDrive/perovskite/results and
+- SETUP C prints OUT_DIR = /content/drive/MyDrive/perovskite/results_v2 and
   'read back: If you can read this, Drive saving works.'
-  Check in Google Drive -> perovskite/results -> test_save.txt is there.
+  Check in Google Drive -> perovskite/results_v2 -> test_save.txt is there.
 
 ======================================================================
 SETUP A — install the libraries
@@ -33,7 +33,10 @@ SETUP A — install the libraries
 # xgboost   = XGBoost model
 # scikit-learn = Ridge, Random Forest, cross-validation, metrics
 # shap      = SHAP importance (optional, for the last figure)
-!pip install -q matminer pymatgen xgboost scikit-learn shap pandas numpy matplotlib
+!pip install -q matminer==0.10.1 pymatgen==2026.10.24 xgboost==3.4.1 scikit-learn==1.6.1 shap pandas numpy matplotlib pyarrow
+# Versions pinned to the run (see README Environment). SHAP/pandas/numpy/
+# matplotlib/pyarrow are unpinned — their versions were not recorded.
+# pyarrow is required: every stage reads/writes .parquet files.
 # FIX for the google-colab / requests conflict:
 # matminer upgrades requests to 2.34.2, but google-colab 1.0.0 needs requests==2.32.4.
 # Downgrade it back AFTER the install above, then RESTART the runtime
@@ -81,7 +84,7 @@ from google.colab import drive
 drive.mount('/content/drive')   # a pop-up will ask you to allow access — click Allow, copy the code if asked
 
 from pathlib import Path
-OUT_DIR = Path('/content/drive/MyDrive/perovskite/results')
+OUT_DIR = Path('/content/drive/MyDrive/perovskite/results_v2')
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 (OUT_DIR / '.cache').mkdir(exist_ok=True)
 print('OUT_DIR =', OUT_DIR)

@@ -334,7 +334,6 @@ list verified against ScienceDirect and Crossref.
 1,453 compounds (829 ABX₃ + 624 A₂BB′X₆), 12 models, 90/10 split; SVR formation energy
 MAE 0.055 eV/atom, RMSE 0.096, R² 99%; band gap MAE 0.462, RMSE 0.662, R² 85.18%.
 Explicitly deduplicated ("non-repetitive"); energy-above-hull used as a feature.
-*Volume, article number, DOI and full author list NOT verified — complete before citing.*
 
 **Fixes to existing draft references:**
 - **[8] Liu et al. 2026 — full author list now verified:** Jingyu Liu, Xueqiong Su,
@@ -486,6 +485,6 @@ Explicitly deduplicated ("non-repetitive"); energy-above-hull used as a feature.
 - Ward et al. 2018 (matminer) — search extracts; full author list, journal, pages
   60–69, DOI confirmed.
 - Chenebuah et al. 2021 — ScienceDirect + NRC archive extracts; authors (first),
-  sample sizes, metrics confirmed; volume/DOI not found.
+  sample sizes, metrics confirmed; volume 27, article 102462, DOI 10.1016/j.mtcomm.2021.102462 confirmed (see [21] above).
 - Draft v1 (`paper_draft_v1.md`, 209 lines) and workflow Stage 8
   (`v2_workflow.md` lines 438–522) read before writing.

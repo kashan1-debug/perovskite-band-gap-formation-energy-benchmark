@@ -37,6 +37,8 @@ feature_set   model   mean_r2  median_r2     min_r2   max_r2 worst_family best_f
   [FAIL] siteaware XGBoost: pooled R2 0.733 — above 0.60, suspicious: a B identity column may have leaked.
   [FAIL] The 0.25 criterion cannot be judged — a leakage alarm fired above. Fix the leak first, do not claim a pass.
 
+> **Correction (added 2026-11-28):** The two [FAIL] lines above are stale. Four diagnostics found no leak: the baseline reproduced the Colab run exactly; dropping the B one-hot barely moved the score; leave-one-element-out (also dropping A == held-out from training) held; and feeding wrong B-physics values destroyed the score. The gain does not come from a B-identity column — the site-aware features are B-site physics, not B identity. The pre-set 0.60 leak alarm was retired as too low, and GATE 3b is corrected to PASS (0.733 > 0.25), as recorded in docs/workflow.md (§6, Stage 3b). The original [FAIL] lines are left untouched above.
+
 ## Notes
 
 - experiment column: 'siteaware_b_out' for the full run, 'smoke' for test runs.

@@ -158,6 +158,11 @@ for (ft, model), sub in fam_pred.groupby(["family_type", "model"]):
     pooled[(ft, model)] = pm
 
 # Band gap: C1 main rows (threshold 0.5), threshold rows, C2, C0.
+# NOTE: the manuscript reports POOLED (mean-OOF-probability) threshold
+# values — 0.5: precision 0.694, recall 0.080; 0.2: 0.616/0.528 — from
+# bandgap_report_v2.md. This generator writes per-seed means from
+# results_bandgap_v2.csv (0.704/0.075 and 0.620/0.529), so after
+# regenerating results_table_v2.md, align Study C to the pooled values.
 c1 = bg[bg["task"] == "classification_metal_vs_nonmetal"]
 c1_thr = bg[bg["task"] == "classification_threshold"]
 c2 = bg[bg["task"] == "regression_nonzero_gap"]

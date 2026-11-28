@@ -6,7 +6,7 @@
 # Run in the same session, or after Setup B then Setup C in a
 # fresh session. It reloads audited.parquet from Drive and loads
 # Castelli from matminer — it does NOT redo Stages 1-7.
-# SETUP NOTE: this cell needs TWO extra installs beyond Setup A:
+# SETUP NOTE: this cell needs ONE extra install beyond Setup A:
 #   !pip install -q megnet
 # (TensorFlow is already in Colab. Do NOT pip-install tensorflow
 # in Colab unless the cell tells you it is missing.)

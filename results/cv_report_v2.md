@@ -5,7 +5,7 @@ Models are tuned configs only — no defaults.
 RandomForest here: n_estimators=100, max_depth=10 (the v1 Cell 10 tuned config — random R2 0.258, grouped 0.475).
 Grouped folds are identical across seeds (GroupKFold has no shuffle) — expected.
 
-## Results (mean +- std across folds, per seed)
+## Results (mean ± std across folds, per seed)
 
   split        model  seed     n   r2_mean   r2_std  rmse_mean  rmse_std  mae_mean  mae_std   experiment
  random         Mean     0 18928 -0.000048 0.000061   0.148491  0.001393  0.113199 0.001153 reproduction

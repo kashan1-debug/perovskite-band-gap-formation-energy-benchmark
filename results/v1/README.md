@@ -1,6 +1,6 @@
 # Version-1 results (baselines that version 2 reproduces)
 
-These two files are the original v1 results. They are kept here so that
+These six files are the original v1 results. They are kept here so that
 anyone can check the v2 reproduction against them; the manuscript reports
 the v2 numbers.
 

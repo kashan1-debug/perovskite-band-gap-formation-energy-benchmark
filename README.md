@@ -1,4 +1,4 @@
-# Benchmarking the Generalization and Extrapolation Limits of Composition-Based Machine Learning Models for Perovskite Formation Energy and Band-Gap Prediction
+# Benchmarking the Generalisation and Extrapolation Limits of Composition-Based Machine Learning Models for Perovskite Formation Energy and Band-Gap Prediction
 
 > How far can a model trained only on chemical composition go — and where does it break when it meets a metal it has never seen?
 
@@ -24,7 +24,7 @@ Three more facts frame the result:
 - **Site resolution, not B-site physics, carries most of the gain.** Giving the model the A, B and X sites explicitly (site-aware features) lifts pooled R² from 0.086 to 0.733. Removing all B-site information only drops it to 0.683 — B-site physics adds just **+0.050**, and helps some metals (W, Re, Ta) while hurting others (Cr).
 - **The graph model does not win.** A pretrained MEGNet (trained on 133,420 Materials Project structures), used zero-shot and calibrated, reaches 0.561 — below site-aware XGBoost at 0.733. Its raw predictions are off by a constant scale offset (raw R² −77.8), because the two datasets reference oxygen differently; calibration fixes the scale, not the ranking (Spearman 0.752). The 0.561 is an upper bound: ~6.2% of Castelli formulas also appear in Materials Project.
 
-Uncertainty under element shift is metal-dependent. Split-conformal intervals (nominal 90%) hold on a random split (coverage **0.899**) and range from **0.632 (Re)** to **0.984 (Zn)** across nine held-out metals — Te 0.923, Mg 0.945, W 0.690 — coverage is not a property of the method, it is a property of the metal.
+Uncertainty under element shift is metal-dependent. Split-conformal intervals (nominal 90%) hold on a random split (coverage **0.899**) and range from **0.632 (Re)** to **0.984 (Zn)** across nine held-out metals — Te 0.923, Mg 0.945, W 0.690 — coverage is not a property of the method; it is a property of the metal.
 
 Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 compounds have a non-zero DFT gap. A classifier reaches ROC-AUC 0.919 and PR-AUC 0.457, but at the usual 0.5 threshold it finds only ~8% of the non-metals. Lowering the threshold to ~0.2 gives the best F1 (0.528). Grouped regression on the 735 non-zero-gap compounds gives R² 0.558.
 
@@ -71,7 +71,7 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 ├── code/           # One pasteable Google Colab cell per file, run in order (00 → 12)
 │   ├── 00_setup_colab.txt      # Colab setup: install (A), imports (B), Drive mount (C)
 │   ├── 01_…_12_*.py            # Stages 1–7, 3b, 3c, 9a, 9a2, 9b
-│   └── benchmark_v2.py         # Standalone audited script (same pipeline, local run)
+│   └── benchmark_v2.py         # Standalone local script (Stages 1–7 only; see code/README.md)
 ├── data/           # Dataset provenance and how to fetch it (no data files in the repo)
 ├── docs/
 │   ├── workflow.md             # Full pre-registered workflow: decisions, stages, stop gates
@@ -85,10 +85,10 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 
 ## Reproducing the results
 
-1. Open Google Colab, create a blank notebook.
+1. Open Google Colab (you need a Google account, Drive access, and internet in Colab), create a blank notebook.
 2. Paste `code/00_setup_colab.txt` — Setup A (install, once per runtime), restart the runtime, then Setup B and C. See [`code/README.md`](code/README.md) for the exact order.
-3. Paste and run the stage cells in order, `01` → `12`. Each cell is safe to re-run and saves its outputs to `MyDrive/perovskite/results_v2/`.
-4. Expected runtimes are noted in `docs/workflow.md` (Stage 3 ≈ 17 min; Stage 9b ≈ 3 min).
+3. Paste and run the stage cells in order, `00` → `12`. Each cell is safe to re-run and saves its outputs to `MyDrive/perovskite/results_v2/`. Stage 3b (`08`) runs after Stage 3 and before Stage 4 in logical order, even though its file number is 08; Stage 9b (`12`) runs after Stages 1–7 + 3b/3c.
+4. Expected runtimes are noted in `docs/workflow.md` (Stage 3 ≈ 1+ hour; Stage 9b ≈ 6–10 min). Total end to end is ≈ 2–3 hours.
 
 Environment: Python 3, scikit-learn 1.6.1, XGBoost 3.4.1, matminer 0.10.1, pymatgen 2026.10.24, SHAP, MEGNet 1.3.2 / TensorFlow 2.21.0 (Stage 9b only).
 
@@ -101,7 +101,7 @@ Per the literature check in [`docs/literature_check.md`](docs/literature_check.m
 ```bibtex
 @misc{ali2026perovskite,
   author       = {Muhammad Kashan Ali},
-  title        = {Benchmarking the Generalization and Extrapolation Limits of
+  title        = {Benchmarking the Generalisation and Extrapolation Limits of
                   Composition-Based Machine Learning Models for Perovskite
                   Formation Energy and Band-Gap Prediction},
   year         = {2026},
@@ -122,4 +122,4 @@ The author designed the study, ran all experiments in Google Colab, and verified
 
 ## License
 
-Code in this repository is released under the MIT License (see [`LICENSE`](LICENSE)). The manuscript text is shared under CC BY 4.0.
+Code in this repository is released under the MIT License (see [`LICENSE`](LICENSE)). The manuscript text and the results data are shared under the Creative Commons Attribution 4.0 International licence (CC BY 4.0; see [`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt)).

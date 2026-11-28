@@ -29,14 +29,14 @@ feature_set   model  n_test  r2_pooled  rmse_pooled
 
 ## Interpretation
 
-- B-physics adds on B-out
+- B-physics adds +0.050 on B-out (0.683 → 0.733)
 
 ## GATE 3c
 
   [PASS] results_siteaware_nob_v2.csv: 52 rows (expected 52)
   [PASS] predictions_siteaware_nob_v2.parquet: 18928 predictions (expected 18928)
   [PASS] comparison table present: magpie, site-aware and no-B-info pooled values all read from disk
-  [PASS] interpretation printed: B-physics adds on B-out
+  [PASS] interpretation printed: B-physics adds +0.050 on B-out (0.683 → 0.733)
 
 ## Notes
 

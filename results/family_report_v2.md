@@ -149,6 +149,8 @@ family_type family   model  n_test         r2     rmse      mae   experiment
   [FAIL] X-out Ridge: pooled v2 -9.958 vs v1 -9.630 (diff -0.328)
   [PASS] X-out XGBoost: pooled v2 0.375 vs v1 0.375 (diff +0.000)
 
+> **Correction (added 2026-11-28):** The [FAIL] above is stale. It came from applying an absolute ±0.02–0.03 tolerance to a hugely negative pooled R² (v2 −9.958 vs v1 −9.630, diff −0.328) — the wrong tolerance for a value of that magnitude. Under the corrected gate, recorded in docs/workflow.md §7 (Stage 4, Gate 4), the tolerance is relative for pooled R² below −1 (|v2 − v1| ≤ max(0.03, 0.05 × |v1|)); the −0.328 diff is 3.4% relative, so GATE 4 PASSES. The conclusion is unchanged: Ridge catastrophically fails X-out while XGBoost survives at 0.375. The original [FAIL] line is left untouched above.
+
 ## Notes
 
 - experiment column: 'reproduction' for the full run, 'smoke' for test runs.

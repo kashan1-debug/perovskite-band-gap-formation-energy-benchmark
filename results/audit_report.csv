@@ -1,0 +1,29 @@
+check,metric,value,expected,status,kind
+1_records_intact,shape,"(18928, 10)","(18928, 10)",PASS,reproduction
+1_records_intact,columns_include,formula/e_form/gap gllbsc/structure/vbm/cbm,all present,PASS,reproduction
+1_records_intact,missing_total,0,0,PASS,reproduction
+2_structure_valid,valid_Structure_rows,18928,18928,PASS,reproduction
+2_structure_valid,composition_derivable_all_rows,True,True,PASS,reproduction
+3_nsites,nsites_all_5,{5: 18928},{5: 18928},PASS,reproduction
+4_target,e_form_per_atom_mean,0.294,~0.294,PASS,reproduction
+4_target,e_form_per_atom_std,0.149,~0.149,PASS,reproduction
+4_target,e_form_per_atom_median,0.272,~0.272,PASS,reproduction
+4_target,negative_e_form_per_atom_rows,74,74,PASS,reproduction
+4_target,band_gap_zero,18193,18193,PASS,reproduction
+4_target,band_gap_nonzero,735,735,PASS,reproduction
+4_target,band_gap_in_1.3_1.6_eV,77,77,PASS,reproduction
+5_duplicates,unique_ordered_formulas,18928,18928,PASS,reproduction
+5_duplicates,unique_reduced_formulas,9646,9646,PASS,reproduction
+5_duplicates,groups_with_gt1_row,9282,9282,PASS,reproduction
+6_duplicate_targets,mean_within_group_std,0.109,~0.109,PASS,reproduction
+6_duplicate_targets,ceiling_R2_mean_std,0.458,~0.46,PASS,reproduction
+6_duplicate_targets,ceiling_R2_pooled,0.543,~0.543,PASS,reproduction
+7_ABX_parse,unparseable_rows,0,0,PASS,reproduction
+7_ABX_parse,species_count_mismatch_rows,0,0,PASS,reproduction
+7_ABX_parse,ordered_formula_mismatch_rows,0,0,PASS,reproduction
+7_ABX_parse,B_site_unique,52,52,PASS,reproduction
+7_ABX_parse,B_site_count_each,[364],[364],PASS,reproduction
+7_ABX_parse,X_anion_unique,7,7,PASS,reproduction
+7_ABX_parse,X_anion_count_each,[2704],[2704],PASS,reproduction
+8_reproducible_report,saved_file_reopens_same_shape,"(18928, 18)","(18928, 18)",PASS,reproduction
+8_reproducible_report,alignment_formula_e_form_row_by_row,True,True,PASS,reproduction

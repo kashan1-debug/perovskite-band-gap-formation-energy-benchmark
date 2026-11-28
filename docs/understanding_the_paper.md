@@ -137,7 +137,7 @@ model to predict it. Everything below is an answer to that question.
 3. The failure 0.086 and the fix 0.733 (15 min) — numbers 2–3.
 4. The no-B result 0.683 (10 min) — number 4.
 5. MEGNet 0.561 and tungsten 0.690 (15 min) — numbers 5–6.
-6. Read the plain-English summary at the top of `paper_draft_v2.md` and explain
+6. Read the plain-English summary at the top of `paper/manuscript.md` and explain
    each number back in your own words (rest of the time).
 
 ## Where to learn the ML words (your order: Python, then libraries, then ML)
@@ -162,11 +162,8 @@ model to predict it. Everything below is an answer to that question.
 
 ## Still open before submission (not for this study session)
 
-- Read draft v2 (`workspace/perovskite/paper_draft_v2.md`) and mark what to change.
-- Upload Figure 7 (`shap_familyout.png`) from Drive `results_v2/figures/` the same
-  way you uploaded Figures 1–6, so the PDF can be built with all seven figures.
-  The draft embeds it at `figures/shap_familyout.png`, which is not yet in
-  `workspace/perovskite/figures/`.
+- Read draft v2 (`paper/manuscript.md`) and mark what to change.
+- Figure 7 (`shap_familyout.png`) is in `paper/figures/` — check it renders in the PDF.
 - Author names / affiliations, preprint-or-journal target, repo link, funding.
 - Similarity check, and the final pre-submission literature pass on Google Scholar
   / Semantic Scholar (recommended in the draft, not yet done).

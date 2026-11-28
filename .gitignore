@@ -13,8 +13,11 @@ venv/
 .env
 
 # Notebooks and editors
+*.ipynb
 .ipynb_checkpoints/
 .DS_Store
 
 # Local Colab / Drive artefacts
 test_save.txt
+*.backup.csv
+*.broken_backup.csv
