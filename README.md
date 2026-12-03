@@ -8,25 +8,26 @@ This repository contains the complete, reproducible workflow behind a benchmark 
 
 ## Key findings
 
-All formation-energy numbers below are **pooled R² on leave-one-B-out** — the model is trained without one B-site metal and tested on all 364 compounds containing it, pooled over all 52 metals. This is the hard test: generalisation to an unseen element, not interpolation between familiar crystals.
+All formation-energy numbers below are **pooled R² on the strict leave-one-element-out split** — the model is trained without one element at *both* sites and tested on all 364 compounds containing it, pooled over all 52 elements. This is the hard test: generalisation to a completely unseen element, not interpolation between familiar crystals. The original split, leave-one-B-site-element-out, kept the held-out element in training on the A site; its numbers are kept in the repository and labelled as such (see the manuscript).
 
-| Model | Pooled leave-one-B-out R² |
+| Model | Pooled strict leave-one-element-out R² |
 |---|---|
-| Magpie-only XGBoost | 0.086 |
-| Magpie-only Ridge | 0.206 |
-| **Site-aware XGBoost** | **0.733** |
-| No-B-information XGBoost (ablation) | 0.683 |
-| Pretrained MEGNet, calibrated (zero-shot) | 0.561 |
+| Magpie-only XGBoost | 0.436 ± 0.004 |
+| **Site-aware XGBoost** | **0.728 ± 0.001** |
+| No-B-site-specific-feature XGBoost (ablation) | 0.731 ± 0.001 |
+| Pretrained MEGNet, calibrated | 0.559 |
+
+The original B-site-out numbers, for comparison: Magpie-only XGBoost 0.086, Ridge 0.206, site-aware XGBoost 0.733, no-B XGBoost 0.683, calibrated MEGNet 0.561.
 
 Three more facts frame the result:
 
 - **There is a ceiling.** Compounds with the same composition but swapped A/B sites share identical Magpie features yet differ in formation energy. The pooled R² ceiling from this composition degeneracy alone is **0.543** — so a composition-only model can never reach 1.0 on this grid.
-- **Site resolution, not B-site physics, carries most of the gain.** Giving the model the A, B and X sites explicitly (site-aware features) lifts pooled R² from 0.086 to 0.733. Removing all B-site information only drops it to 0.683 — B-site physics adds just **+0.050**, and helps some metals (W, Re, Ta) while hurting others (Cr).
-- **The graph model does not win.** A pretrained MEGNet (trained on 133,420 Materials Project structures), used zero-shot and calibrated, reaches 0.561 — below site-aware XGBoost at 0.733. Its raw predictions are off by a constant scale offset (raw R² −77.8), because the two datasets reference oxygen differently; calibration fixes the scale, not the ranking (Spearman 0.752). The 0.561 is an upper bound: ~6.2% of Castelli formulas also appear in Materials Project.
+- **Site resolution carries the gain; B-site physics adds nothing pooled.** Giving the model the A, B and X sites explicitly (site-aware features) lifts pooled R² from 0.436 to 0.728. Removing all B-site-specific features leaves it at 0.731 — B-site physics adds **−0.003** pooled, and helps some metals (W, Ta, Mn) while hurting others (Cr, Li, Re).
+- **The graph model does not win.** A pretrained MEGNet (trained on 133,420 Materials Project structures), with target-domain affine calibration, reaches 0.559 — below site-aware XGBoost at 0.728. Its raw predictions are off by a constant scale offset (raw R² −77.8), because the two datasets reference oxygen differently; calibration fixes the scale, not the ranking (Spearman 0.752). The 0.559 is an upper bound: ~6.2% of Castelli formulas also appear in Materials Project.
 
-Uncertainty under element shift is metal-dependent. Split-conformal intervals (nominal 90%) hold on a random split (coverage **0.899**) and range from **0.632 (Re)** to **0.984 (Zn)** across nine held-out metals — Te 0.923, Mg 0.945, W 0.690 — coverage is not a property of the method; it is a property of the metal.
+Uncertainty under element shift is metal-dependent. Split-conformal intervals (nominal 90%) hold on a random split (coverage **0.899**) and range from **0.808 (Ta)** to **0.992 (Zn)** across nine held-out metals under the strict split — Te 0.937, Mg 0.953, W 0.874 — coverage is not a property of the method; it is a property of the metal. The intervals do not widen where the model is worse (widths 0.362–0.380 eV/atom throughout), so on the hard metals the model is confidently wrong.
 
-Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 compounds have a non-zero DFT gap. A classifier reaches ROC-AUC 0.919 and PR-AUC 0.457, but at the usual 0.5 threshold it finds only ~8% of the non-metals. Lowering the threshold to ~0.2 gives the best F1 (0.528). Grouped regression on the 735 non-zero-gap compounds gives R² 0.558.
+Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 compounds have a non-zero DFT gap. A classifier reaches ROC-AUC 0.919 and PR-AUC 0.457, but at the usual 0.5 threshold it finds only ~8% of the non-metals. Lowering the threshold to ~0.2 gives the best F1 (0.528). Nested threshold selection (5 outer folds) confirms 0.2 independently in every fold, with selection optimism 0.000. Grouped regression on the 735 non-zero-gap compounds gives R² 0.558.
 
 ## Figures
 
@@ -34,11 +35,11 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 
 ![Figure 1: random vs grouped CV](paper/figures/fig1_cv_r2.png)
 
-**Figure 2 — Leave-one-family-out R² by model.** Magpie-only models collapse on unseen B metals (pooled R² 0.086 for XGBoost); site-aware XGBoost reaches 0.733.
+**Figure 2 — Leave-one-family-out R² by model.** Strict leave-one-element-out: Magpie-only XGBoost 0.436 ± 0.004. The original B-site-out split gave 0.086 for the same model — the leak made it look like a collapse; the strict number shows Magpie predicts family mean levels but cannot rank within a family.
 
 ![Figure 2: leave-one-family-out R²](paper/figures/fig2_familyout_r2.png)
 
-**Figure 3 — Parity plot, site-aware XGBoost.** Predicted vs true formation energy on held-out B metals.
+**Figure 3 — Parity plots, strict leave-one-element-out.** Magpie (R² 0.438), site-aware (0.728) and no-B (0.732), tuned XGBoost, seed 0. The Magpie panel's flat cloud is the level-predictor story: it gets the family level right and the within-family order wrong.
 
 ![Figure 3: parity plot](paper/figures/fig3_parity_xgb.png)
 
@@ -46,7 +47,7 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 
 ![Figure 4: distributions](paper/figures/fig4_distributions.png)
 
-**Figure 5 — Band-gap screening and conformal coverage.** The classifier's trade-off and the metal-dependent conformal coverage (W falls to 0.690).
+**Figure 5 — Band-gap screening and conformal coverage.** The classifier's trade-off and the metal-dependent strict conformal coverage (Ta 0.808 is the only clear failure; W 0.874 sits just below the 0.90 line).
 
 ![Figure 5: band-gap and conformal](paper/figures/fig5_bandgap_conformal.png)
 
@@ -68,9 +69,9 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 ## Repository layout
 
 ```
-├── code/           # One pasteable Google Colab cell per file, run in order (00 → 12)
+├── code/           # One pasteable Google Colab cell per file, run in order (00 → 18)
 │   ├── 00_setup_colab.txt      # Colab setup: install (A), imports (B), Drive mount (C)
-│   ├── 01_…_12_*.py            # Stages 1–7, 3b, 3c, 9a, 9a2, 9b
+│   ├── 01_…_18_*.py            # Stages 1–7, 3b, 3c, 3d, 3d-seeds, 5-nested, 6b, 6-strict, 7-strict, 9a, 9a2, 9b, 9b-strict
 │   └── benchmark_v2.py         # Standalone local script (Stages 1–7 only; see code/README.md)
 ├── data/           # Dataset provenance and how to fetch it (no data files in the repo)
 ├── docs/
@@ -78,7 +79,7 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 │   ├── literature_check.md     # Novelty assessment of the five claims (2 NEW, 3 PARTIAL)
 │   └── understanding_the_paper.md  # Plain-language guide to the six key numbers
 ├── paper/
-│   ├── manuscript.md           # Full manuscript draft (v2)
+│   ├── manuscript.md           # Full manuscript draft (v3)
 │   └── figures/                # Figures 1–7 (PNG, 300 dpi)
 └── results/        # Result tables and reports produced by the cells
 ```
@@ -87,14 +88,14 @@ Band-gap screening on the same grid is a cautionary tale: only 735 of 18,928 com
 
 1. Open Google Colab (you need a Google account, Drive access, and internet in Colab), create a blank notebook.
 2. Paste `code/00_setup_colab.txt` — Setup A (install, once per runtime), restart the runtime, then Setup B and C. See [`code/README.md`](code/README.md) for the exact order.
-3. Paste and run the stage cells in order, `00` → `12`. Each cell is safe to re-run and saves its outputs to `MyDrive/perovskite/results_v2/`. Stage 3b (`08`) runs after Stage 3 and before Stage 4 in logical order, even though its file number is 08; Stage 9b (`12`) runs after Stages 1–7 + 3b/3c.
+3. Paste and run the stage cells in order, `00` → `18`. Each cell is safe to re-run and saves its outputs to `MyDrive/perovskite/results_v2/`. Stage 3b (`08`) runs after Stage 3 and before Stage 4 in logical order, even though its file number is 08; Stage 9b (`12`) runs after Stages 1–7 + 3b/3c. The strict stages (`13`–`18`) run after the stages they re-test; Stage 3d (`13`) is the number the manuscript quotes.
 4. Expected runtimes are noted in `docs/workflow.md` (Stage 3 ≈ 1+ hour; Stage 9b ≈ 6–10 min). Total end to end is ≈ 2–3 hours.
 
 Environment: Python 3, scikit-learn 1.6.1, XGBoost 3.4.1, matminer 0.10.1, pymatgen 2026.10.24, SHAP, MEGNet 1.3.2 / TensorFlow 2.21.0 (Stage 9b only).
 
 ## What is new here
 
-Per the literature check in [`docs/literature_check.md`](docs/literature_check.md), no prior study combined these five elements on the Castelli grid: the composition-degeneracy ceiling, pooled leave-one-B-out reporting, site-resolved features tested under element hold-out, the no-B-information ablation, and split-conformal uncertainty under element shift. The last two are new; the first three are partial — closely related work exists and is cited in the manuscript.
+Per the literature check in [`docs/literature_check.md`](docs/literature_check.md), no prior study combined these five elements on the Castelli grid: the composition-degeneracy ceiling, pooled strict leave-one-element-out reporting, site-resolved features tested under element hold-out, the no-B-site-specific-feature ablation, and split-conformal uncertainty under element shift. The last two are new; the first three are partial — closely related work exists and is cited in the manuscript.
 
 ## Citation
 
